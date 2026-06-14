@@ -1,0 +1,1150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="WC Bets">
+<meta name="theme-color" content="#0d1321">
+<title>WC 2026 Bet Tracker</title>
+<style>
+:root{--bg:#0d1321;--panel:#1a2236;--panel2:#222c47;--border:#2e3a5c;--text:#e8ecf4;--muted:#8a94ad;--green:#2ecc71;--red:#e74c3c;--gold:#f1c40f;--blue:#4a90d9;--orange:#e67e22;--purple:#9b59b6;}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:var(--bg);color:var(--text);font-family:-apple-system,"Segoe UI",Roboto,Helvetica,sans-serif;min-height:100vh;padding-bottom:env(safe-area-inset-bottom);}
+
+/* install prompt */
+#installPrompt{background:#1a2236;border-bottom:1px solid var(--border);padding:10px 16px;display:flex;align-items:center;gap:10px;font-size:13px;}
+#installPrompt span{flex:1;}
+#installPrompt button{background:none;border:none;color:var(--muted);font-size:18px;cursor:pointer;padding:0 4px;}
+
+header{padding:14px 20px 0;display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+header h1{font-size:20px;font-weight:700;white-space:nowrap;}
+header h1 span.gold{color:var(--gold);}
+header h1 span.ver{font-size:12px;color:var(--muted);font-weight:400;}
+.hdr-right{margin-left:auto;display:flex;align-items:center;gap:7px;flex-wrap:wrap;}
+.cur-sel,.btn{background:var(--panel2);border:1px solid var(--border);color:var(--text);border-radius:7px;padding:7px 11px;font-size:13px;font-weight:600;cursor:pointer;}
+.cur-sel:focus,.btn:focus{outline:none;border-color:var(--blue);}
+.btn:hover{border-color:var(--blue);}
+.btn-gold{background:var(--gold);color:#1a1a00;border:none;}
+.btn-sm{padding:3px 8px;font-size:12px;border-radius:5px;}
+.btn-w{color:var(--green);}.btn-l{color:var(--red);}
+
+/* sync indicator */
+.sync-ind{font-size:12px;padding:5px 10px;border:1px solid var(--border);border-radius:6px;cursor:pointer;white-space:nowrap;}
+
+nav{display:flex;gap:2px;padding:12px 20px 0;border-bottom:1px solid var(--border);overflow-x:auto;-webkit-overflow-scrolling:touch;}
+nav::-webkit-scrollbar{display:none;}
+nav button{background:none;border:none;color:var(--muted);font-size:13px;font-weight:600;padding:9px 14px;cursor:pointer;border-bottom:2px solid transparent;white-space:nowrap;flex-shrink:0;}
+nav button.active{color:var(--text);border-bottom-color:var(--gold);}
+
+main{padding:18px 20px 60px;max-width:1180px;margin:0 auto;}
+.tab{display:none;}.tab.active{display:block;}
+
+/* cards */
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:18px;}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:12px 14px;}
+.card .lbl{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin-bottom:5px;}
+.card .val{font-size:21px;font-weight:700;}
+.pos{color:var(--green);}.neg{color:var(--red);}.neu{color:var(--text);}
+
+/* panels */
+.panel{background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:14px;margin-bottom:18px;}
+.panel h3{font-size:13px;margin-bottom:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;}
+
+/* tables */
+.ts{overflow-x:auto;-webkit-overflow-scrolling:touch;}
+table{width:100%;border-collapse:collapse;font-size:13px;min-width:540px;}
+th{text-align:left;color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.05em;padding:7px 7px;border-bottom:1px solid var(--border);white-space:nowrap;}
+td{padding:8px 7px;border-bottom:1px solid rgba(46,58,92,.5);vertical-align:middle;}
+tr:hover td{background:rgba(74,144,217,.05);}
+.num{text-align:right;}th.num{text-align:right;}
+
+/* badges */
+.badge{display:inline-block;padding:2px 8px;border-radius:20px;font-size:11px;font-weight:700;}
+.b-won{background:rgba(46,204,113,.15);color:var(--green);}
+.b-lost{background:rgba(231,76,60,.15);color:var(--red);}
+.b-pending{background:rgba(241,196,15,.15);color:var(--gold);}
+.b-void{background:rgba(138,148,173,.18);color:var(--muted);}
+.b-type{background:rgba(74,144,217,.15);color:var(--blue);}
+.b-parlay{background:rgba(155,89,182,.2);color:var(--purple);}
+
+/* forms */
+.fgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:12px;}
+label{display:block;font-size:12px;color:var(--muted);margin-bottom:4px;font-weight:600;}
+input,select{width:100%;background:var(--bg);border:1px solid var(--border);color:var(--text);border-radius:7px;padding:8px 10px;font-size:14px;}
+input:focus,select:focus{outline:none;border-color:var(--blue);}
+.form-actions{margin-top:14px;display:flex;gap:9px;flex-wrap:wrap;}
+.hint{font-size:11px;color:var(--muted);margin-top:3px;}
+a{color:var(--blue);}
+
+/* bet mode toggle */
+.mode-toggle{display:flex;margin-bottom:16px;border:1px solid var(--border);border-radius:8px;overflow:hidden;width:fit-content;}
+.mode-toggle button{background:var(--panel2);border:none;color:var(--muted);padding:8px 20px;font-size:13px;font-weight:600;cursor:pointer;}
+.mode-toggle button.active{background:var(--gold);color:#1a1a00;}
+
+/* parlay */
+.parlay-legs{display:flex;flex-direction:column;gap:10px;margin-top:12px;}
+.leg-card{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:12px;}
+.leg-head{display:flex;align-items:center;gap:8px;margin-bottom:8px;}
+.leg-num{font-size:11px;font-weight:700;color:var(--purple);text-transform:uppercase;}
+.leg-remove{margin-left:auto;background:none;border:none;color:var(--muted);cursor:pointer;font-size:16px;line-height:1;}
+.parlay-odds-row{margin-top:10px;padding:9px 12px;background:var(--bg);border:1px solid var(--border);border-radius:7px;font-size:13px;color:var(--muted);}
+.parlay-odds-row span{color:var(--gold);font-weight:700;font-size:16px;}
+
+/* expand parlay in table */
+.expand-btn{background:none;border:none;color:var(--blue);cursor:pointer;font-size:12px;font-weight:700;padding:2px 5px;}
+.legs-detail td{background:rgba(155,89,182,.04);border-bottom:none;padding:0;}
+.legs-inner{padding:6px 8px 10px 22px;font-size:12px;color:var(--muted);}
+.legs-inner div{margin-bottom:3px;}
+
+/* chart tooltip */
+#tt{position:fixed;background:var(--panel);border:1px solid var(--border);border-radius:8px;padding:9px 13px;font-size:12px;line-height:1.6;pointer-events:none;z-index:200;max-width:200px;box-shadow:0 4px 20px rgba(0,0,0,.4);}
+
+/* filters */
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;}
+.filters select,.filters input{width:auto;min-width:120px;font-size:13px;padding:6px 8px;}
+
+/* modals */
+.modal-bg{display:none;position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:100;padding:env(safe-area-inset-top,20px) 14px 20px;}
+.modal-bg.open{display:flex;align-items:flex-start;justify-content:center;overflow-y:auto;}
+.modal{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:20px;width:100%;max-width:440px;margin-top:20px;}
+.modal h2{font-size:16px;margin-bottom:14px;}
+
+/* settings steps */
+.steps{display:flex;flex-direction:column;gap:8px;margin-bottom:14px;}
+.step{display:flex;align-items:flex-start;gap:10px;font-size:13px;}
+.step-n{background:var(--blue);color:#fff;border-radius:50%;width:20px;height:20px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0;margin-top:1px;}
+code{background:var(--panel2);border:1px solid var(--border);border-radius:4px;padding:1px 5px;font-size:12px;font-family:monospace;}
+
+/* bar chart */
+.bar-row{display:flex;align-items:center;gap:8px;margin-bottom:7px;font-size:13px;}
+.bar-lbl{width:110px;flex-shrink:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.bar-track{flex:1;height:16px;background:var(--bg);border-radius:4px;overflow:hidden;}
+.bar-fill{height:100%;border-radius:4px;}
+.bar-val{width:80px;text-align:right;flex-shrink:0;font-weight:600;}
+
+/* misc */
+.empty{text-align:center;color:var(--muted);padding:32px 0;font-size:14px;}
+.score-pill{font-weight:700;color:var(--gold);}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+.crown{font-size:14px;}
+.neg-odds-note{font-size:11px;color:var(--orange);margin-top:3px;}
+
+/* mobile */
+@media(max-width:600px){
+  header{padding:10px 14px 0;gap:7px;}
+  header h1{font-size:16px;}
+  .hdr-right{gap:5px;}
+  .btn{padding:6px 8px;font-size:12px;}
+  main{padding:12px 12px 60px;}
+  .panel{padding:11px;}
+  .cards{grid-template-columns:repeat(2,1fr);}
+  .card .val{font-size:18px;}
+  .two-col{grid-template-columns:1fr;}
+  .filters{flex-direction:column;}
+  .filters select,.filters input{width:100%;min-width:unset;}
+  .fgrid{grid-template-columns:1fr 1fr;}
+  table{font-size:12px;}
+  td,th{padding:7px 5px;}
+  .modal-bg{padding:10px;}
+  .modal{padding:14px;margin-top:10px;}
+}
+@media(max-width:380px){
+  .fgrid{grid-template-columns:1fr;}
+  .cards{grid-template-columns:1fr 1fr;}
+}
+</style>
+</head>
+<body>
+
+<div id="installPrompt" style="display:none">
+  <span>📱 <strong>Add to Home Screen</strong> — tap <strong>Share ⬆</strong> then <strong>Add to Home Screen</strong></span>
+  <button onclick="this.parentElement.style.display='none'">✕</button>
+</div>
+
+<header>
+  <h1>⚽ World Cup 2026 <span class="gold">Bets</span> <span class="ver">v3</span></h1>
+  <div class="hdr-right">
+    <div class="sync-ind" id="syncInd" onclick="manualSync()" title="Cloud sync">☁ No sync</div>
+    <select class="cur-sel" id="currencySel" onchange="setCurrency(this.value)">
+      <option value="SGD">SGD $</option>
+      <option value="IDR">IDR</option>
+    </select>
+    <button class="btn" onclick="exportData()">Export</button>
+    <button class="btn" onclick="document.getElementById('importFile').click()">Import</button>
+    <input type="file" id="importFile" accept=".json" style="display:none" onchange="importData(this)">
+  </div>
+</header>
+
+<nav>
+  <button class="active" data-tab="dashboard" onclick="showTab('dashboard')">Dashboard</button>
+  <button data-tab="bets" onclick="showTab('bets')">My Bets</button>
+  <button data-tab="teams" onclick="showTab('teams')">Teams</button>
+  <button data-tab="add" onclick="showTab('add')">+ Add Bet</button>
+  <button data-tab="settings" onclick="showTab('settings')">⚙ Settings</button>
+</nav>
+
+<main>
+
+<!-- DASHBOARD -->
+<div class="tab active" id="tab-dashboard">
+  <div class="cards" id="statCards"></div>
+  <div class="panel">
+    <h3>Cumulative P&amp;L — by match</h3>
+    <div id="plChart" style="position:relative"></div>
+  </div>
+  <div class="two-col">
+    <div class="panel"><h3>By Bet Type</h3><div id="byType"></div></div>
+    <div class="panel"><h3>Best &amp; Worst Teams</h3><div id="bestWorst"></div></div>
+  </div>
+  <div class="panel"><h3>Recent</h3><div id="recentBets"></div></div>
+</div>
+
+<!-- BETS -->
+<div class="tab" id="tab-bets">
+  <div class="filters">
+    <select id="fStatus" onchange="renderBets()">
+      <option value="">All statuses</option>
+      <option>Pending</option><option>Won</option><option>Lost</option><option>Void</option>
+    </select>
+    <select id="fType" onchange="renderBets()">
+      <option value="">All types</option>
+      <option>1X2</option><option>Asian Handicap</option><option>Over/Under</option>
+      <option>Correct Score</option><option>Parlay</option><option>Other</option>
+    </select>
+    <select id="fTeam" onchange="renderBets()"><option value="">All teams</option></select>
+    <select id="fStage" onchange="renderBets()">
+      <option value="">All stages</option>
+      <option>Group Stage</option><option>Round of 32</option><option>Round of 16</option>
+      <option>Quarter-final</option><option>Semi-final</option><option>Third Place</option><option>Final</option>
+    </select>
+    <input type="text" id="fSearch" placeholder="Search..." oninput="renderBets()">
+  </div>
+  <div class="panel" style="padding:0 4px"><div class="ts" id="betsTable"></div></div>
+</div>
+
+<!-- TEAMS -->
+<div class="tab" id="tab-teams">
+  <div class="panel">
+    <h3>Performance by Team Backed</h3>
+    <p class="hint" style="margin-bottom:10px">Parlay P&amp;L split evenly across backed legs.</p>
+    <div class="ts" id="teamsTable"></div>
+  </div>
+  <div class="panel"><h3>By Match</h3><div class="ts" id="matchesTable"></div></div>
+</div>
+
+<!-- ADD BET -->
+<div class="tab" id="tab-add">
+  <div class="panel">
+    <h3 id="formTitle">Add a Bet</h3>
+    <div class="mode-toggle">
+      <button id="btnSingle" class="active" onclick="setMode('single')">Single</button>
+      <button id="btnParlay" onclick="setMode('parlay')">Parlay</button>
+    </div>
+
+    <!-- SINGLE -->
+    <form id="singleForm" onsubmit="saveSingle(event)">
+      <input type="hidden" id="editId">
+      <div class="fgrid">
+        <div><label>Date</label><input type="date" id="bDate" required></div>
+        <div><label>Stage</label><select id="bStage">
+          <option>Group Stage</option><option>Round of 32</option><option>Round of 16</option>
+          <option>Quarter-final</option><option>Semi-final</option><option>Third Place</option><option>Final</option>
+        </select></div>
+        <div><label>Home team</label><select id="bHome" required onchange="syncBackedOpts()"></select></div>
+        <div><label>Away team</label><select id="bAway" required onchange="syncBackedOpts()"></select></div>
+        <div><label>Bet type</label><select id="bType" onchange="updSelHint()">
+          <option>1X2</option><option>Asian Handicap</option><option>Over/Under</option>
+          <option>Correct Score</option><option>Other</option>
+        </select></div>
+        <div><label>Selection</label><input type="text" id="bSel" required placeholder="e.g. Home win">
+          <div class="hint" id="selHint"></div></div>
+        <div><label>Team backed</label><select id="bBacked"><option value="">None / Draw / O-U</option></select></div>
+        <div><label>Odds</label>
+          <input type="number" id="bOdds" step="0.01" required placeholder="1.85 or -1.18" oninput="updOddsNote()">
+          <div class="neg-odds-note" id="oddsNote" style="display:none"></div>
+        </div>
+        <div><label>Stake (<span class="clbl"></span>)</label><input type="number" id="bStake" step="0.01" min="0" required placeholder="50"></div>
+        <div><label>Status</label><select id="bStatus" onchange="togPayout()">
+          <option>Pending</option><option>Won</option><option>Lost</option><option>Void</option>
+        </select></div>
+        <div id="payoutWrap" style="display:none"><label>Payout (<span class="clbl"></span>, total return)</label>
+          <input type="number" id="bPayout" step="0.01" placeholder="92.50">
+          <div class="hint" id="payoutHint"></div></div>
+        <div><label>Score (optional)</label><input type="text" id="bScore" placeholder="2-1">
+          <div class="hint">Home - Away</div></div>
+      </div>
+      <div style="margin-top:12px"><label>Notes</label><input type="text" id="bNotes" placeholder=""></div>
+      <div class="form-actions">
+        <button type="submit" class="btn btn-gold" id="submitBtn">Add bet</button>
+        <button type="button" class="btn" onclick="resetForm()">Clear</button>
+      </div>
+    </form>
+
+    <!-- PARLAY -->
+    <form id="parlayForm" onsubmit="saveParlay(event)" style="display:none">
+      <input type="hidden" id="pEditId">
+      <div class="fgrid" style="margin-bottom:12px">
+        <div><label>Date</label><input type="date" id="pDate" required></div>
+        <div><label>Stage</label><select id="pStage">
+          <option>Group Stage</option><option>Round of 32</option><option>Round of 16</option>
+          <option>Quarter-final</option><option>Semi-final</option><option>Third Place</option><option>Final</option>
+        </select></div>
+        <div><label>Stake (<span class="clbl"></span>)</label><input type="number" id="pStake" step="0.01" min="0" required placeholder="50"></div>
+        <div><label>Status</label><select id="pStatus" onchange="togParlayPayout()">
+          <option>Pending</option><option>Won</option><option>Lost</option><option>Void</option>
+        </select></div>
+        <div id="pPayoutWrap" style="display:none"><label>Payout (<span class="clbl"></span>)</label>
+          <input type="number" id="pPayout" step="0.01" placeholder="0"></div>
+      </div>
+      <div class="parlay-odds-row">Combined odds: <span id="parlayOddsVal">—</span>
+        <span style="margin-left:10px;font-size:11px">(product of all legs)</span></div>
+      <div class="parlay-legs" id="parlayLegs"></div>
+      <div style="margin-top:10px;display:flex;gap:8px;align-items:center">
+        <button type="button" class="btn" onclick="addLeg()" id="addLegBtn">+ Add leg</button>
+        <span class="hint" id="legHint"></span>
+      </div>
+      <div style="margin-top:12px"><label>Notes</label><input type="text" id="pNotes" placeholder=""></div>
+      <div class="form-actions">
+        <button type="submit" class="btn btn-gold">Save Parlay</button>
+        <button type="button" class="btn" onclick="resetForm()">Clear</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- SETTINGS -->
+<div class="tab" id="tab-settings">
+  <div class="panel">
+    <h3>☁ Cloud Sync — JSONBin</h3>
+    <p style="font-size:13px;margin-bottom:14px;color:var(--muted)">Sync bets between desktop and iPhone via <a href="https://jsonbin.io" target="_blank">jsonbin.io</a> (free).</p>
+    <div class="steps">
+      <div class="step"><div class="step-n">1</div><div>Create a free account at <a href="https://jsonbin.io" target="_blank">jsonbin.io</a></div></div>
+      <div class="step"><div class="step-n">2</div><div>Go to <strong>API Keys</strong> → copy your <strong>Master Key</strong></div></div>
+      <div class="step"><div class="step-n">3</div><div>Paste it below and click <strong>Connect</strong></div></div>
+    </div>
+    <div class="fgrid" style="max-width:600px">
+      <div><label>Master Key</label>
+        <input type="password" id="jbKeyInput" placeholder="$2b$10$...">
+        <div class="hint">Stored only in your browser.</div></div>
+      <div><label>Bin ID <span class="hint" style="display:inline">(auto-filled)</span></label>
+        <input type="text" id="jbBinInput" placeholder="auto-created"></div>
+    </div>
+    <div class="form-actions">
+      <button class="btn btn-gold" onclick="connectJBin()">Connect &amp; create bin</button>
+      <button class="btn" onclick="manualSync()">Sync now</button>
+      <button class="btn" onclick="disconnectJBin()" style="color:var(--red)">Disconnect</button>
+    </div>
+    <div id="jbStatusDetail" style="margin-top:10px;font-size:13px"></div>
+  </div>
+
+  <div class="panel">
+    <h3>📱 iPhone Setup (GitHub Pages)</h3>
+    <div class="steps">
+      <div class="step"><div class="step-n">1</div><div>Push <code>wcbet-tracker-v3.html</code> to a GitHub repo (e.g. <code>wcbet</code>)</div></div>
+      <div class="step"><div class="step-n">2</div><div>Repo <strong>Settings → Pages → Branch: main</strong> → Save</div></div>
+      <div class="step"><div class="step-n">3</div><div>Your URL: <code>https://[username].github.io/wcbet/wcbet-tracker-v3.html</code></div></div>
+      <div class="step"><div class="step-n">4</div><div>Open that URL on iPhone in <strong>Safari</strong></div></div>
+      <div class="step"><div class="step-n">5</div><div>Tap <strong>Share ⬆ → Add to Home Screen</strong></div></div>
+    </div>
+    <p class="hint" style="margin-top:4px">Make sure cloud sync is set up so bets appear on both devices.</p>
+  </div>
+
+  <div class="panel">
+    <h3>Data</h3>
+    <div class="form-actions">
+      <button class="btn" onclick="exportData()">Export JSON backup</button>
+      <button class="btn" onclick="document.getElementById('importFile').click()">Import JSON</button>
+      <button class="btn" onclick="resetAllData()" style="color:var(--red)">Reset all data</button>
+    </div>
+    <div class="hint" style="margin-top:8px">v3 · storage key: wcbet2026</div>
+  </div>
+</div>
+
+</main>
+
+<!-- SETTLE MODAL -->
+<div class="modal-bg" id="settleModal">
+  <div class="modal">
+    <h2 id="settleTitle">Settle bet</h2>
+    <div id="settleInfo" style="font-size:13px;color:var(--muted);margin-bottom:12px"></div>
+    <div id="parlayNote" style="display:none;font-size:12px;color:var(--purple);margin-bottom:10px">🎯 Parlay — enter total payout SGpools returned.</div>
+    <div style="margin-bottom:10px"><label>Payout received (<span class="clbl"></span>, total return)</label>
+      <input type="number" id="settlePayout" step="0.01" min="0"></div>
+    <div id="settleScoreWrap"><div style="margin-bottom:10px"><label>Score (Home - Away)</label>
+      <input type="text" id="settleScore" placeholder="2-1"></div></div>
+    <div class="form-actions">
+      <button class="btn btn-gold" onclick="confirmSettle()">Save</button>
+      <button class="btn" onclick="closeModal()">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- CHART TOOLTIP -->
+<div id="tt" style="display:none"></div>
+
+<script>
+// ─── CONSTANTS ───────────────────────────────────────
+const GROUPS={
+  A:["Mexico","South Africa","South Korea","Czech Republic"],
+  B:["Canada","Bosnia and Herzegovina","Qatar","Switzerland"],
+  C:["Brazil","Morocco","Haiti","Scotland"],
+  D:["United States","Paraguay","Australia","Turkey"],
+  E:["Germany","Curacao","Ivory Coast","Ecuador"],
+  F:["Netherlands","Japan","Sweden","Tunisia"],
+  G:["Belgium","Egypt","Iran","New Zealand"],
+  H:["Spain","Cape Verde","Saudi Arabia","Uruguay"],
+  I:["France","Senegal","Iraq","Norway"],
+  J:["Argentina","Algeria","Austria","Jordan"],
+  K:["Portugal","DR Congo","Uzbekistan","Colombia"],
+  L:["England","Croatia","Ghana","Panama"]
+};
+const STORE_KEY="wcbet2026";
+const CUR_KEY="wcbet2026_cur";
+const JB_KEY_S="wcbet_jb_key";
+const JB_BIN_S="wcbet_jb_bin";
+const HINTS={
+  "1X2":'e.g. "Home win", "Draw", "Away win"',
+  "Asian Handicap":'e.g. "Portugal -0.5" or use negative odds for -1.xx',
+  "Over/Under":'e.g. "Over 2.5", "Under 3.0"',
+  "Correct Score":'e.g. "2-1"',
+  "Other":"Describe the bet"
+};
+
+// ─── STATE ───────────────────────────────────────────
+let bets=[], currency="SGD", jbKey="", jbBin="";
+let settlingId=null, settlingStatus=null, legCount=2;
+let expandedRows=new Set();
+
+// ─── PERSISTENCE ─────────────────────────────────────
+function load(){
+  try{bets=JSON.parse(localStorage.getItem(STORE_KEY))||[];}catch(e){bets=[];}
+  try{currency=localStorage.getItem(CUR_KEY)||"SGD";}catch(e){}
+  try{jbKey=localStorage.getItem(JB_KEY_S)||"";}catch(e){}
+  try{jbBin=localStorage.getItem(JB_BIN_S)||"";}catch(e){}
+}
+function persist(){
+  try{localStorage.setItem(STORE_KEY,JSON.stringify(bets));}catch(e){}
+  if(jbKey&&jbBin) jbPush();
+}
+function persistCur(){try{localStorage.setItem(CUR_KEY,currency);}catch(e){}}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7);}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function escJ(s){return String(s??'').replace(/\\/g,'\\\\').replace(/'/g,"\\'").replace(/"/g,'\\"');}
+
+// ─── JSONBIN SYNC ─────────────────────────────────────
+function setSyncInd(state,msg){
+  const el=document.getElementById("syncInd"); if(!el) return;
+  const map={none:["☁ No sync","var(--muted)"],syncing:["⟳ Syncing","var(--gold)"],ok:["✓ Synced","var(--green)"],error:["✗ Error","var(--red)"]};
+  const [text,color]=map[state]||map.none;
+  el.innerHTML=`<span style="color:${color}">${msg||text}</span>`;
+}
+async function jbPull(){
+  if(!jbKey||!jbBin) return false;
+  setSyncInd("syncing");
+  try{
+    const r=await fetch(`https://api.jsonbin.io/v3/b/${jbBin}/latest`,{headers:{"X-Master-Key":jbKey}});
+    if(!r.ok) throw new Error(r.status);
+    const d=await r.json();
+    if(d.record&&Array.isArray(d.record.bets)){
+      bets=d.record.bets;
+      if(d.record.currency) currency=d.record.currency;
+      try{localStorage.setItem(STORE_KEY,JSON.stringify(bets));}catch(e){}
+      persistCur();
+    }
+    setSyncInd("ok"); return true;
+  }catch(e){setSyncInd("error","✗ Pull failed"); return false;}
+}
+async function jbPush(){
+  if(!jbKey||!jbBin) return false;
+  setSyncInd("syncing");
+  try{
+    const r=await fetch(`https://api.jsonbin.io/v3/b/${jbBin}`,{
+      method:"PUT",
+      headers:{"Content-Type":"application/json","X-Master-Key":jbKey},
+      body:JSON.stringify({bets,currency,updated:new Date().toISOString()})
+    });
+    if(!r.ok) throw new Error(r.status);
+    setSyncInd("ok"); return true;
+  }catch(e){setSyncInd("error","✗ Push failed"); return false;}
+}
+async function jbCreate(){
+  if(!jbKey) return false;
+  setSyncInd("syncing");
+  try{
+    const r=await fetch("https://api.jsonbin.io/v3/b",{
+      method:"POST",
+      headers:{"Content-Type":"application/json","X-Master-Key":jbKey,"X-Bin-Name":"wcbet2026","X-Bin-Private":"true"},
+      body:JSON.stringify({bets,currency,created:new Date().toISOString()})
+    });
+    if(!r.ok) throw new Error(r.status);
+    const d=await r.json();
+    jbBin=d.metadata.id;
+    try{localStorage.setItem(JB_BIN_S,jbBin);}catch(e){}
+    setSyncInd("ok"); renderSettings(); return true;
+  }catch(e){setSyncInd("error","✗ Create failed"); return false;}
+}
+async function connectJBin(){
+  jbKey=(document.getElementById("jbKeyInput").value||"").trim();
+  jbBin=(document.getElementById("jbBinInput").value||"").trim();
+  if(!jbKey){alert("Enter your Master Key first.");return;}
+  try{localStorage.setItem(JB_KEY_S,jbKey);localStorage.setItem(JB_BIN_S,jbBin);}catch(e){}
+  if(jbBin){ await jbPush(); }
+  else { await jbCreate(); }
+  renderSettings();
+}
+function disconnectJBin(){
+  if(!confirm("Disconnect sync? Local data stays.")) return;
+  jbKey="";jbBin="";
+  try{localStorage.removeItem(JB_KEY_S);localStorage.removeItem(JB_BIN_S);}catch(e){}
+  setSyncInd("none"); renderSettings();
+}
+async function manualSync(){
+  if(!jbKey){showTab("settings");return;}
+  await jbPull(); renderAll();
+}
+function renderSettings(){
+  try{
+    const ki=document.getElementById("jbKeyInput"); if(ki) ki.value=jbKey;
+    const bi=document.getElementById("jbBinInput"); if(bi) bi.value=jbBin;
+    const det=document.getElementById("jbStatusDetail"); if(!det) return;
+    if(!jbKey) det.innerHTML='<span style="color:var(--muted)">Not configured.</span>';
+    else if(!jbBin) det.innerHTML='<span style="color:var(--gold)">Key saved — click Connect to create your bin.</span>';
+    else det.innerHTML=`<span style="color:var(--green)">✓ Connected · Bin ID: <code>${esc(jbBin)}</code></span>`;
+  }catch(e){}
+}
+function resetAllData(){
+  if(!confirm("Delete ALL bets? Cannot be undone.")) return;
+  bets=[]; persist(); renderAll();
+}
+
+// ─── CURRENCY ────────────────────────────────────────
+function setCurrency(v){
+  currency=v; persistCur();
+  document.querySelectorAll(".clbl").forEach(el=>el.textContent=v);
+  renderAll();
+}
+function fmt(n){
+  const sym=currency==="IDR"?"IDR ":"$";
+  return(n<0?"-":"")+sym+Math.abs(n).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});
+}
+function cls(n){return n>0?"pos":n<0?"neg":"neu";}
+
+// ─── NET ──────────────────────────────────────────────
+function net(b){
+  if(b.status==="Won"||b.status==="Lost") return(Number(b.payout)||0)-Number(b.stake);
+  return 0;
+}
+
+// ─── TABS ────────────────────────────────────────────
+function showTab(name){
+  document.querySelectorAll(".tab").forEach(t=>t.classList.remove("active"));
+  document.querySelectorAll("nav button").forEach(b=>b.classList.remove("active"));
+  document.getElementById("tab-"+name).classList.add("active");
+  document.querySelector(`nav button[data-tab="${name}"]`).classList.add("active");
+  if(name==="settings") renderSettings();
+}
+
+// ─── FORM: HELPERS ───────────────────────────────────
+function teamOpts(sel){
+  let h='<option value="">Select...</option>';
+  for(const[g,ts] of Object.entries(GROUPS))
+    h+=`<optgroup label="Group ${g}">`+ts.map(t=>`<option>${t}</option>`).join("")+"</optgroup>";
+  sel.innerHTML=h;
+}
+function syncBackedOpts(){
+  const h=document.getElementById("bHome").value,a=document.getElementById("bAway").value;
+  const cur=document.getElementById("bBacked").value;
+  let html='<option value="">None / Draw / O-U</option>';
+  if(h) html+=`<option>${esc(h)}</option>`;
+  if(a) html+=`<option>${esc(a)}</option>`;
+  document.getElementById("bBacked").innerHTML=html;
+  if(cur===h||cur===a) document.getElementById("bBacked").value=cur;
+}
+function updSelHint(){document.getElementById("selHint").textContent=HINTS[document.getElementById("bType").value]||"";}
+function updOddsNote(){
+  const o=parseFloat(document.getElementById("bOdds").value),n=document.getElementById("oddsNote");
+  if(o<0){n.style.display="block";n.textContent=`Neg odds: Win=stake×2 | Lose=stake×${Math.abs(o).toFixed(2)}`;}
+  else n.style.display="none";
+}
+function togPayout(){
+  const s=document.getElementById("bStatus").value;
+  document.getElementById("payoutWrap").style.display=(s==="Won"||s==="Lost")?"block":"none";
+  if(s==="Pending"||s==="Void") return;
+  const o=parseFloat(document.getElementById("bOdds").value),st=parseFloat(document.getElementById("bStake").value);
+  if(!st) return;
+  const ph=document.getElementById("payoutHint");
+  if(s==="Won"){
+    document.getElementById("bPayout").value=o<0?(st*2).toFixed(2):(o*st).toFixed(2);
+    ph.textContent=o<0?`Neg odds win: stake×2=${fmt(st*2)}`:"Total return (stake + profit).";
+  }else{
+    document.getElementById("bPayout").value=o<0?(st*Math.abs(o)).toFixed(2):"0.00";
+    ph.textContent=o<0?`Neg odds loss: stake×${Math.abs(o)}=${fmt(st*Math.abs(o))}`:"0 for a loss.";
+  }
+}
+
+// ─── FORM: SINGLE ────────────────────────────────────
+function saveSingle(e){
+  e.preventDefault();
+  const home=document.getElementById("bHome").value,away=document.getElementById("bAway").value;
+  if(home===away){alert("Home and away can't be the same.");return;}
+  const id=document.getElementById("editId").value;
+  const status=document.getElementById("bStatus").value;
+  const bet={
+    id:id||uid(),isParlay:false,
+    date:document.getElementById("bDate").value,
+    stage:document.getElementById("bStage").value,
+    home,away,
+    type:document.getElementById("bType").value,
+    selection:document.getElementById("bSel").value.trim(),
+    backed:document.getElementById("bBacked").value,
+    odds:parseFloat(document.getElementById("bOdds").value),
+    stake:parseFloat(document.getElementById("bStake").value),
+    status,
+    payout:(status==="Won"||status==="Lost")?(parseFloat(document.getElementById("bPayout").value)||0):null,
+    score:document.getElementById("bScore").value.trim(),
+    notes:document.getElementById("bNotes").value.trim(),
+    createdAt:id?(bets.find(b=>b.id===id)?.createdAt||Date.now()):Date.now()
+  };
+  bets=id?bets.map(b=>b.id===id?bet:b):[...bets,bet];
+  persist();resetForm();renderAll();showTab("bets");
+}
+
+// ─── FORM: MODE & PARLAY ─────────────────────────────
+function setMode(mode){
+  document.getElementById("singleForm").style.display=mode==="single"?"block":"none";
+  document.getElementById("parlayForm").style.display=mode==="parlay"?"block":"none";
+  document.getElementById("btnSingle").classList.toggle("active",mode==="single");
+  document.getElementById("btnParlay").classList.toggle("active",mode==="parlay");
+  if(mode==="parlay"&&!document.getElementById("parlayLegs").children.length){
+    legCount=2;buildLegCards();updParlayOdds();
+  }
+}
+function buildLegCards(){
+  const container=document.getElementById("parlayLegs");
+  const saved={};
+  container.querySelectorAll(".leg-card").forEach(c=>{
+    const i=c.dataset.leg;
+    saved[i]={home:document.getElementById(`lHome${i}`)?.value||"",away:document.getElementById(`lAway${i}`)?.value||"",
+      type:document.getElementById(`lType${i}`)?.value||"1X2",sel:document.getElementById(`lSel${i}`)?.value||"",
+      odds:document.getElementById(`lOdds${i}`)?.value||"",backed:document.getElementById(`lBacked${i}`)?.value||"",
+      score:document.getElementById(`lScore${i}`)?.value||""};
+  });
+  container.innerHTML="";
+  for(let i=1;i<=legCount;i++){
+    const p=saved[i]||{};
+    const card=document.createElement("div");
+    card.className="leg-card";card.dataset.leg=i;
+    card.innerHTML=`<div class="leg-head"><span class="leg-num">Leg ${i}</span>${i>2?`<button type="button" class="leg-remove" onclick="removeLeg(${i})">✕</button>`:""}</div>
+      <div class="fgrid" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:9px">
+        <div><label>Home</label><select id="lHome${i}" onchange="syncLegBacked(${i});updParlayOdds()"></select></div>
+        <div><label>Away</label><select id="lAway${i}" onchange="syncLegBacked(${i});updParlayOdds()"></select></div>
+        <div><label>Bet type</label><select id="lType${i}">
+          <option>1X2</option><option>Asian Handicap</option><option>Over/Under</option><option>Correct Score</option><option>Other</option>
+        </select></div>
+        <div><label>Selection</label><input type="text" id="lSel${i}" required placeholder="e.g. Home win"></div>
+        <div><label>Odds</label><input type="number" id="lOdds${i}" step="0.01" required placeholder="1.85" oninput="updParlayOdds()"></div>
+        <div><label>Team backed</label><select id="lBacked${i}"><option value="">None</option></select></div>
+        <div><label>Score (opt.)</label><input type="text" id="lScore${i}" placeholder="2-1"></div>
+      </div>`;
+    container.appendChild(card);
+    teamOpts(document.getElementById(`lHome${i}`));
+    teamOpts(document.getElementById(`lAway${i}`));
+    if(p.home){document.getElementById(`lHome${i}`).value=p.home;syncLegBacked(i);}
+    if(p.away){document.getElementById(`lAway${i}`).value=p.away;syncLegBacked(i);}
+    if(p.type) document.getElementById(`lType${i}`).value=p.type;
+    if(p.sel)  document.getElementById(`lSel${i}`).value=p.sel;
+    if(p.odds) document.getElementById(`lOdds${i}`).value=p.odds;
+    if(p.backed) document.getElementById(`lBacked${i}`).value=p.backed;
+    if(p.score) document.getElementById(`lScore${i}`).value=p.score;
+  }
+  document.getElementById("addLegBtn").style.display=legCount>=4?"none":"inline-block";
+  document.getElementById("legHint").textContent=`${legCount} legs (max 4)`;
+}
+function addLeg(){if(legCount>=4)return;legCount++;buildLegCards();updParlayOdds();}
+function removeLeg(idx){
+  for(let j=idx;j<legCount;j++){
+    const n=j+1;
+    ["Home","Away","Type","Sel","Odds","Backed","Score"].forEach(f=>{
+      const s=document.getElementById(`l${f}${n}`),d=document.getElementById(`l${f}${j}`);
+      if(s&&d) d.value=s.value;
+    });
+  }
+  legCount--;buildLegCards();updParlayOdds();
+}
+function syncLegBacked(i){
+  const h=document.getElementById(`lHome${i}`)?.value||"",a=document.getElementById(`lAway${i}`)?.value||"";
+  const el=document.getElementById(`lBacked${i}`);if(!el) return;
+  const cur=el.value;
+  el.innerHTML=`<option value="">None</option>${h?`<option>${esc(h)}</option>`:""}${a?`<option>${esc(a)}</option>`:""}`;
+  if(cur===h||cur===a) el.value=cur;
+}
+function updParlayOdds(){
+  let c=1,valid=true;
+  for(let i=1;i<=legCount;i++){
+    const o=parseFloat(document.getElementById(`lOdds${i}`)?.value);
+    if(!o||isNaN(o)){valid=false;break;}
+    c*=o>0?o:2;
+  }
+  document.getElementById("parlayOddsVal").textContent=valid?c.toFixed(2):"—";
+}
+function togParlayPayout(){
+  const s=document.getElementById("pStatus").value,w=document.getElementById("pPayoutWrap");
+  w.style.display=(s==="Won"||s==="Lost")?"block":"none";
+  if(s==="Lost") document.getElementById("pPayout").value="0";
+}
+function saveParlay(e){
+  e.preventDefault();
+  const legs=[];
+  for(let i=1;i<=legCount;i++){
+    legs.push({home:document.getElementById(`lHome${i}`).value,away:document.getElementById(`lAway${i}`).value,
+      type:document.getElementById(`lType${i}`).value,selection:document.getElementById(`lSel${i}`).value.trim(),
+      odds:parseFloat(document.getElementById(`lOdds${i}`).value),backed:document.getElementById(`lBacked${i}`).value,
+      score:document.getElementById(`lScore${i}`).value.trim()});
+  }
+  const id=document.getElementById("pEditId").value;
+  const status=document.getElementById("pStatus").value;
+  const parlay={
+    id:id||uid(),isParlay:true,
+    date:document.getElementById("pDate").value,
+    stage:document.getElementById("pStage").value,
+    stake:parseFloat(document.getElementById("pStake").value),
+    odds:parseFloat(document.getElementById("parlayOddsVal").textContent)||null,
+    status,
+    payout:(status==="Won"||status==="Lost")?(parseFloat(document.getElementById("pPayout").value)||0):null,
+    notes:document.getElementById("pNotes").value.trim(),legs,
+    createdAt:id?(bets.find(b=>b.id===id)?.createdAt||Date.now()):Date.now()
+  };
+  bets=id?bets.map(b=>b.id===id?parlay:b):[...bets,parlay];
+  persist();resetForm();renderAll();showTab("bets");
+}
+function resetForm(){
+  document.getElementById("singleForm").reset();
+  document.getElementById("parlayForm").reset();
+  document.getElementById("editId").value="";
+  document.getElementById("pEditId").value="";
+  document.getElementById("formTitle").textContent="Add a Bet";
+  document.getElementById("submitBtn").textContent="Add bet";
+  document.getElementById("payoutWrap").style.display="none";
+  document.getElementById("oddsNote").style.display="none";
+  document.getElementById("bDate").value=new Date().toISOString().slice(0,10);
+  document.getElementById("pDate").value=new Date().toISOString().slice(0,10);
+  syncBackedOpts();updSelHint();
+  legCount=2;buildLegCards();updParlayOdds();
+  setMode("single");
+}
+function editBet(id){
+  const b=bets.find(x=>x.id===id);if(!b) return;
+  resetForm();
+  if(b.isParlay){
+    setMode("parlay");
+    document.getElementById("pEditId").value=b.id;
+    document.getElementById("pDate").value=b.date;
+    document.getElementById("pStage").value=b.stage;
+    document.getElementById("pStake").value=b.stake;
+    document.getElementById("pStatus").value=b.status;
+    document.getElementById("pPayout").value=b.payout??"";
+    document.getElementById("pNotes").value=b.notes||"";
+    togParlayPayout();
+    legCount=b.legs.length;buildLegCards();
+    b.legs.forEach((leg,i)=>{
+      const n=i+1;
+      ["Home","Away","Type","Sel","Odds","Backed","Score"].forEach(f=>{
+        const el=document.getElementById(`l${f}${n}`); if(!el) return;
+        const map={Home:"home",Away:"away",Type:"type",Sel:"selection",Odds:"odds",Backed:"backed",Score:"score"};
+        el.value=leg[map[f]]??"";
+        if(f==="Home"||f==="Away") syncLegBacked(n);
+      });
+    });
+    updParlayOdds();
+  }else{
+    setMode("single");
+    document.getElementById("editId").value=b.id;
+    document.getElementById("bDate").value=b.date;
+    document.getElementById("bStage").value=b.stage;
+    document.getElementById("bHome").value=b.home;
+    document.getElementById("bAway").value=b.away;
+    syncBackedOpts();
+    document.getElementById("bBacked").value=b.backed||"";
+    document.getElementById("bType").value=b.type;
+    document.getElementById("bSel").value=b.selection;
+    document.getElementById("bOdds").value=b.odds;
+    document.getElementById("bStake").value=b.stake;
+    document.getElementById("bStatus").value=b.status;
+    document.getElementById("bPayout").value=b.payout??"";
+    document.getElementById("bScore").value=b.score||"";
+    document.getElementById("bNotes").value=b.notes||"";
+    document.getElementById("payoutWrap").style.display=(b.status==="Won"||b.status==="Lost")?"block":"none";
+    updSelHint();updOddsNote();
+  }
+  document.getElementById("formTitle").textContent="Edit Bet";
+  document.getElementById("submitBtn").textContent="Save changes";
+  showTab("add");
+}
+function deleteBet(id){
+  if(!confirm("Delete this bet?")) return;
+  bets=bets.filter(b=>b.id!==id);persist();renderAll();
+}
+
+// ─── QUICK SETTLE ─────────────────────────────────────
+function openSettle(id,status){
+  const b=bets.find(x=>x.id===id);if(!b) return;
+  settlingId=id;settlingStatus=status;
+  document.getElementById("settleTitle").textContent="Mark as "+status;
+  document.getElementById("parlayNote").style.display=b.isParlay?"block":"none";
+  document.getElementById("settleScoreWrap").style.display=b.isParlay?"none":"block";
+  if(b.isParlay){
+    document.getElementById("settleInfo").textContent=`Parlay (${b.legs.length} legs) · stake ${fmt(b.stake)}`;
+    document.getElementById("settlePayout").value=status==="Won"?"":"0";
+  }else{
+    document.getElementById("settleInfo").textContent=`${b.home} v ${b.away} · ${b.type}: ${b.selection} @ ${b.odds} · stake ${fmt(b.stake)}`;
+    const o=b.odds,st=b.stake;
+    document.getElementById("settlePayout").value=status==="Won"
+      ?(o<0?(st*2).toFixed(2):(o*st).toFixed(2))
+      :(o<0?(st*Math.abs(o)).toFixed(2):"0");
+    document.getElementById("settleScore").value=b.score||"";
+  }
+  document.getElementById("settleModal").classList.add("open");
+}
+function confirmSettle(){
+  const b=bets.find(x=>x.id===settlingId);if(!b) return;
+  b.status=settlingStatus;
+  b.payout=parseFloat(document.getElementById("settlePayout").value)||0;
+  if(!b.isParlay) b.score=document.getElementById("settleScore").value.trim();
+  persist();closeModal();renderAll();
+}
+function closeModal(){document.getElementById("settleModal").classList.remove("open");settlingId=null;}
+
+// ─── CHART TOOLTIP ────────────────────────────────────
+function cht(e,label,matchNet,cumNet){
+  const t=document.getElementById("tt");
+  t.innerHTML=`<strong>${esc(label)}</strong><br>Match: <span class="${cls(matchNet)}">${fmt(matchNet)}</span><br>Running: <span class="${cls(cumNet)}">${fmt(cumNet)}</span>`;
+  t.style.display="block";
+  const cx=e.touches?e.touches[0].clientX:e.clientX;
+  const cy=e.touches?e.touches[0].clientY:e.clientY;
+  t.style.left=Math.min(cx+14,window.innerWidth-210)+"px";
+  t.style.top=Math.max(8,cy-70)+"px";
+  if(e.touches){clearTimeout(t._to);t._to=setTimeout(htt,2200);}
+}
+function htt(){document.getElementById("tt").style.display="none";}
+
+// ─── RENDER ALL ──────────────────────────────────────
+function renderAll(){
+  document.getElementById("currencySel").value=currency;
+  document.querySelectorAll(".clbl").forEach(el=>el.textContent=currency);
+  if(!jbKey) setSyncInd("none");
+  renderDashboard();renderBets();renderTeams();refreshTeamFilter();
+}
+
+// ─── DASHBOARD ───────────────────────────────────────
+function renderDashboard(){
+  const settled=bets.filter(b=>b.status==="Won"||b.status==="Lost");
+  const won=settled.filter(b=>b.status==="Won");
+  const staked=settled.reduce((s,b)=>s+b.stake,0);
+  const returned=settled.reduce((s,b)=>s+(Number(b.payout)||0),0);
+  const netPl=returned-staked;
+  const pending=bets.filter(b=>b.status==="Pending");
+  const wr=settled.length?(won.length/settled.length*100).toFixed(0)+"%":"—";
+  const roi=staked?((netPl/staked)*100).toFixed(1)+"%":"—";
+  document.getElementById("statCards").innerHTML=`
+    <div class="card"><div class="lbl">Net P&amp;L</div><div class="val ${cls(netPl)}">${fmt(netPl)}</div></div>
+    <div class="card"><div class="lbl">ROI</div><div class="val ${cls(netPl)}">${roi}</div></div>
+    <div class="card"><div class="lbl">Win rate</div><div class="val">${wr}</div></div>
+    <div class="card"><div class="lbl">W-L</div><div class="val">${won.length}-${settled.length-won.length}</div></div>
+    <div class="card"><div class="lbl">Staked</div><div class="val">${fmt(staked)}</div></div>
+    <div class="card"><div class="lbl">Pending</div><div class="val">${pending.length} <span style="font-size:12px;color:var(--muted)">(${fmt(pending.reduce((s,b)=>s+b.stake,0))})</span></div></div>`;
+  renderPlChart(settled);
+  renderByType(settled);
+  renderBestWorst();
+  renderRecent();
+}
+
+// ─── PER-MATCH P&L CHART ─────────────────────────────
+function fmtShortDate(d){
+  const[,m,day]=d.split("-");
+  return["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"][parseInt(m)-1]+" "+parseInt(day);
+}
+function getMatchGroups(settled){
+  const map={};
+  settled.forEach(b=>{
+    const key=b.isParlay?`${b.date}::PRL::${b.id}`:`${b.date}::${b.home}::${b.away}`;
+    if(!map[key]) map[key]={key,date:b.date,
+      label:b.isParlay?`Parlay ×${b.legs.length}`:`${b.home} v ${b.away}`,
+      netTotal:0,earliestAt:b.createdAt};
+    map[key].netTotal+=net(b);
+    if(b.createdAt<map[key].earliestAt) map[key].earliestAt=b.createdAt;
+  });
+  return Object.values(map).sort((a,b)=>a.date.localeCompare(b.date)||a.earliestAt-b.earliestAt);
+}
+function renderPlChart(settled){
+  const el=document.getElementById("plChart");
+  if(!settled.length){el.innerHTML='<div class="empty">Settle some bets to see your P&amp;L curve.</div>';return;}
+  const groups=getMatchGroups(settled);
+  if(!groups.length){el.innerHTML='<div class="empty">No match data yet.</div>';return;}
+  let cum=0;
+  const pts=[{x:0,y:0,label:"",matchNet:0,date:""}];
+  groups.forEach((g,i)=>{cum+=g.netTotal;pts.push({x:i+1,y:cum,label:g.label,date:g.date,matchNet:g.netTotal});});
+  const W=1060,H=230,P=46;
+  const maxY=Math.max(...pts.map(p=>p.y),1),minY=Math.min(...pts.map(p=>p.y),-1);
+  const sx=x=>P+x/(pts.length-1)*(W-2*P);
+  const sy=y=>H-P-(y-minY)/(maxY-minY)*(H-2*P);
+  const zero=sy(0);
+  const path=pts.map((p,i)=>(i?"L":"M")+sx(p.x).toFixed(1)+","+sy(p.y).toFixed(1)).join(" ");
+  const last=pts[pts.length-1];
+  const lc=last.y>=0?"var(--green)":"var(--red)";
+  const dots=pts.slice(1).map(p=>{
+    const dtag=`${esc(p.label)} (${fmtShortDate(p.date)})`;
+    const mnStr=p.matchNet.toFixed(2),cumStr=p.y.toFixed(2);
+    const fc=p.y>=0?"var(--green)":"var(--red)";
+    return `<circle cx="${sx(p.x).toFixed(1)}" cy="${sy(p.y).toFixed(1)}" r="8" fill="${fc}" opacity=".85"
+      style="cursor:pointer"
+      onmouseenter="cht(event,'${escJ(dtag)}',${mnStr},${cumStr})"
+      ontouchstart="cht(event,'${escJ(dtag)}',${mnStr},${cumStr})"
+      onmouseleave="htt()"/>`;
+  }).join("");
+  // x-axis date labels (show every label if ≤8, else every other)
+  const step=groups.length>8?2:1;
+  const dateLabels=groups.filter((_,i)=>i%step===0).map((g,_,arr)=>{
+    const i=groups.indexOf(g);
+    return `<text x="${sx(i+1).toFixed(1)}" y="${H-4}" fill="var(--muted)" font-size="10" text-anchor="middle">${fmtShortDate(g.date)}</text>`;
+  }).join("");
+  el.innerHTML=`<div style="overflow-x:auto;-webkit-overflow-scrolling:touch"><svg viewBox="0 0 ${W} ${H}" style="width:100%;min-width:300px;height:auto;overflow:visible" onmouseleave="htt()">
+    <line x1="${P}" y1="${zero}" x2="${W-P}" y2="${zero}" stroke="var(--border)" stroke-dasharray="4 4"/>
+    <text x="${P-4}" y="${zero-5}" fill="var(--muted)" font-size="10" text-anchor="end">0</text>
+    <path d="${path}" fill="none" stroke="${lc}" stroke-width="2.5"/>
+    ${dots}
+    ${dateLabels}
+    <text x="${W-P}" y="${sy(last.y)-14}" fill="${lc}" font-size="13" font-weight="700" text-anchor="end">${fmt(last.y)}</text>
+  </svg></div>
+  <div class="hint" style="margin-top:6px;text-align:center">Each dot = one match. Hover (or tap) for details.</div>`;
+}
+
+// ─── BY TYPE ──────────────────────────────────────────
+function renderByType(settled){
+  const el=document.getElementById("byType");
+  if(!settled.length){el.innerHTML='<div class="empty">No settled bets yet.</div>';return;}
+  const types={};
+  settled.forEach(b=>{
+    const t=b.isParlay?"Parlay":b.type;
+    const r=types[t]=types[t]||{n:0,w:0,staked:0,ret:0};
+    r.n++;if(b.status==="Won")r.w++;r.staked+=b.stake;r.ret+=Number(b.payout)||0;
+  });
+  let html='<div class="ts"><table><tr><th>Type</th><th class="num">Bets</th><th class="num">W-L</th><th class="num">Win%</th><th class="num">Net</th><th class="num">ROI</th></tr>';
+  Object.entries(types).sort((a,b)=>(b[1].ret-b[1].staked)-(a[1].ret-a[1].staked)).forEach(([name,t])=>{
+    const n=t.ret-t.staked;
+    html+=`<tr><td><span class="badge b-type">${esc(name)}</span></td><td class="num">${t.n}</td>
+      <td class="num">${t.w}-${t.n-t.w}</td><td class="num">${(t.w/t.n*100).toFixed(0)}%</td>
+      <td class="num ${cls(n)}">${fmt(n)}</td><td class="num ${cls(n)}">${t.staked?(n/t.staked*100).toFixed(0)+"%":"—"}</td></tr>`;
+  });
+  el.innerHTML=html+"</table></div>";
+}
+
+// ─── TEAM STATS ───────────────────────────────────────
+function teamStats(){
+  const teams={};
+  bets.filter(b=>b.status==="Won"||b.status==="Lost").forEach(b=>{
+    if(b.isParlay){
+      const bl=b.legs.filter(l=>l.backed);if(!bl.length) return;
+      const share=net(b)/bl.length;
+      bl.forEach(l=>{
+        const t=teams[l.backed]=teams[l.backed]||{n:0,w:0,staked:0,netV:0};
+        t.n++;if(b.status==="Won")t.w++;t.staked+=b.stake/bl.length;t.netV+=share;
+      });
+    }else{
+      if(!b.backed) return;
+      const t=teams[b.backed]=teams[b.backed]||{n:0,w:0,staked:0,netV:0};
+      t.n++;if(b.status==="Won")t.w++;t.staked+=b.stake;t.netV+=net(b);
+    }
+  });
+  return teams;
+}
+function renderBestWorst(){
+  const el=document.getElementById("bestWorst");
+  const ts=Object.entries(teamStats()).sort((a,b)=>b[1].netV-a[1].netV);
+  if(!ts.length){el.innerHTML='<div class="empty">Back some teams to see best &amp; worst.</div>';return;}
+  const mx=Math.max(...ts.map(([,t])=>Math.abs(t.netV)),1);
+  el.innerHTML=ts.slice(0,8).map(([name,t],i)=>{
+    const pct=Math.abs(t.netV)/mx*100;
+    const crown=i===0&&t.netV>0?' <span class="crown">👑</span>':"";
+    return `<div class="bar-row"><div class="bar-lbl">${esc(name)}${crown}</div>
+      <div class="bar-track"><div class="bar-fill" style="width:${pct}%;background:${t.netV>=0?"var(--green)":"var(--red)"}"></div></div>
+      <div class="bar-val ${cls(t.netV)}">${fmt(t.netV)}</div></div>`;
+  }).join("");
+}
+function renderRecent(){
+  const el=document.getElementById("recentBets");
+  if(!bets.length){el.innerHTML='<div class="empty">No bets yet — add your first one!</div>';return;}
+  const recent=[...bets].sort((a,b)=>b.createdAt-a.createdAt).slice(0,6);
+  el.innerHTML='<div class="ts">'+betsTableHtml(recent,false)+"</div>";
+}
+
+// ─── BETS TABLE ──────────────────────────────────────
+function statusBadge(b){const m={Won:"b-won",Lost:"b-lost",Pending:"b-pending",Void:"b-void"};return`<span class="badge ${m[b.status]}">${b.status}</span>`;}
+function toggleExpand(id){expandedRows.has(id)?expandedRows.delete(id):expandedRows.add(id);renderBets();renderRecent();}
+function betsTableHtml(list,withActions){
+  let h=`<table><tr><th></th><th>Date</th><th>Match / Bet</th><th class="num">Odds</th><th class="num">Stake</th><th>Status</th><th class="num">Net</th><th>Score</th>${withActions?"<th></th>":""}</tr>`;
+  list.forEach(b=>{
+    const n=net(b);
+    const nc=b.status==="Pending"?'<span style="color:var(--muted)">—</span>':`<span class="${cls(n)}">${fmt(n)}</span>`;
+    let act="";
+    if(withActions){
+      const sp=b.status==="Pending"?`<button class="btn btn-sm btn-w" onclick="openSettle('${b.id}','Won')">W</button><button class="btn btn-sm btn-l" onclick="openSettle('${b.id}','Lost')">L</button>`:"";
+      act=`<td style="white-space:nowrap">${sp}<button class="btn btn-sm" onclick="editBet('${b.id}')">Edit</button><button class="btn btn-sm" onclick="deleteBet('${b.id}')">✕</button></td>`;
+    }
+    if(b.isParlay){
+      const exp=expandedRows.has(b.id);
+      const ls=b.legs.map(l=>`${l.home} v ${l.away}`).join(" · ");
+      h+=`<tr>
+        <td><button class="expand-btn" onclick="toggleExpand('${b.id}')">${exp?"▼":"▶"}</button></td>
+        <td style="white-space:nowrap">${esc(b.date)}<div class="hint">${esc(b.stage)}</div></td>
+        <td><span class="badge b-parlay">Parlay ×${b.legs.length}</span> <span style="color:var(--muted);font-size:12px">${esc(ls)}</span></td>
+        <td class="num">${b.odds?b.odds.toFixed(2):"—"}</td>
+        <td class="num">${fmt(b.stake)}</td>
+        <td>${statusBadge(b)}</td><td class="num">${nc}</td><td>—</td>${act}</tr>`;
+      if(exp){
+        h+=`<tr class="legs-detail"><td colspan="${withActions?9:8}"><div class="legs-inner">`;
+        b.legs.forEach((l,i)=>{
+          const sc=l.score?`<span class="score-pill">${esc(l.score)}</span>`:"";
+          h+=`<div><strong>Leg ${i+1}:</strong> ${esc(l.home)} v ${esc(l.away)} — <span class="badge b-type">${esc(l.type)}</span> ${esc(l.selection)} @ ${l.odds}${l.backed?` <span class="hint" style="display:inline">(${esc(l.backed)})</span>`:""}${sc?` ${sc}`:""}</div>`;
+        });
+        if(b.notes) h+=`<div class="hint" style="margin-top:4px">📝 ${esc(b.notes)}</div>`;
+        h+="</div></td></tr>";
+      }
+    }else{
+      const sc=b.score?`<span class="score-pill">${esc(b.score)}</span>`:'<span style="color:var(--muted)">—</span>';
+      h+=`<tr>
+        <td></td>
+        <td style="white-space:nowrap">${esc(b.date)}<div class="hint">${esc(b.stage)}</div></td>
+        <td><span class="badge b-type">${esc(b.type)}</span> <strong>${esc(b.home)}</strong> v <strong>${esc(b.away)}</strong>
+          <div class="hint">${esc(b.selection)}${b.backed?` · ${esc(b.backed)}`:""}</div></td>
+        <td class="num">${b.odds<0?`<span style="color:var(--orange)">${b.odds}</span>`:b.odds.toFixed(2)}</td>
+        <td class="num">${fmt(b.stake)}</td>
+        <td>${statusBadge(b)}</td><td class="num">${nc}</td><td>${sc}</td>${act}</tr>`;
+      if(b.notes) h+=`<tr><td colspan="${withActions?9:8}" style="padding-top:0"><span class="hint">📝 ${esc(b.notes)}</span></td></tr>`;
+    }
+  });
+  return h+"</table>";
+}
+function renderBets(){
+  const el=document.getElementById("betsTable");
+  const fS=document.getElementById("fStatus").value,fT=document.getElementById("fType").value;
+  const fTm=document.getElementById("fTeam").value,fSt=document.getElementById("fStage").value;
+  const q=document.getElementById("fSearch").value.toLowerCase();
+  let list=[...bets].sort((a,b)=>b.date.localeCompare(a.date)||b.createdAt-a.createdAt);
+  if(fS) list=list.filter(b=>b.status===fS);
+  if(fT) list=list.filter(b=>(b.isParlay?"Parlay":b.type)===fT);
+  if(fTm) list=list.filter(b=>b.isParlay?b.legs.some(l=>l.home===fTm||l.away===fTm||l.backed===fTm):b.home===fTm||b.away===fTm||b.backed===fTm);
+  if(fSt) list=list.filter(b=>b.stage===fSt);
+  if(q) list=list.filter(b=>{
+    const s=b.isParlay?b.legs.map(l=>`${l.home} ${l.away} ${l.selection}`).join(" "):`${b.home} ${b.away} ${b.selection} ${b.notes} ${b.type}`;
+    return s.toLowerCase().includes(q);
+  });
+  el.innerHTML=list.length?betsTableHtml(list,true):'<div class="empty">No bets match.</div>';
+}
+function refreshTeamFilter(){
+  const el=document.getElementById("fTeam"),cur=el.value;
+  const ts=[...new Set(bets.flatMap(b=>b.isParlay?b.legs.flatMap(l=>[l.home,l.away]):[b.home,b.away]))].sort();
+  el.innerHTML='<option value="">All teams</option>'+ts.map(t=>`<option>${esc(t)}</option>`).join("");
+  if(ts.includes(cur)) el.value=cur;
+}
+
+// ─── TEAMS TAB ────────────────────────────────────────
+function renderTeams(){
+  const el=document.getElementById("teamsTable");
+  const ts=Object.entries(teamStats()).sort((a,b)=>b[1].netV-a[1].netV);
+  if(!ts.length){el.innerHTML='<div class="empty">No settled bets with a backed team yet.</div>';}
+  else{
+    let h='<table><tr><th>Team</th><th class="num">Bets</th><th class="num">W-L</th><th class="num">Win%</th><th class="num">Staked</th><th class="num">Net P&amp;L</th></tr>';
+    ts.forEach(([name,t],i)=>{
+      const tag=i===0&&t.netV>0?' 👑':(i===ts.length-1&&t.netV<0&&ts.length>1?' 🤡':"");
+      h+=`<tr><td><strong>${esc(name)}</strong>${tag}</td><td class="num">${t.n}</td>
+        <td class="num">${t.w}-${t.n-t.w}</td><td class="num">${(t.w/t.n*100).toFixed(0)}%</td>
+        <td class="num">${fmt(t.staked)}</td><td class="num ${cls(t.netV)}">${fmt(t.netV)}</td></tr>`;
+    });
+    el.innerHTML=h+"</table>";
+  }
+  const mEl=document.getElementById("matchesTable");
+  const matches={};
+  bets.forEach(b=>{
+    if(b.isParlay){
+      b.legs.forEach(l=>{
+        const k=`${b.date}|${l.home}|${l.away}`;
+        (matches[k]=matches[k]||[]).push({...b,_ls:l.score,_fp:true});
+      });
+    }else{
+      const k=`${b.date}|${b.home}|${b.away}`;
+      (matches[k]=matches[k]||[]).push(b);
+    }
+  });
+  const keys=Object.keys(matches).sort().reverse();
+  if(!keys.length){mEl.innerHTML='<div class="empty">No bets yet.</div>';return;}
+  let h='<table><tr><th>Date</th><th>Match</th><th>Score</th><th class="num">Bets</th><th class="num">Net</th><th>Outcome</th></tr>';
+  keys.forEach(k=>{
+    const list=matches[k],[date,home,away]=k.split("|");
+    const settled=list.filter(b=>b.status==="Won"||b.status==="Lost");
+    const n=settled.reduce((s,b)=>s+net(b),0);
+    const sc=list.find(b=>b.score||b._ls)?.score||list.find(b=>b._ls)?._ls||"—";
+    const w=settled.filter(b=>b.status==="Won").length;
+    const oc=settled.length===0?'<span class="badge b-pending">Pending</span>'
+      :`<span class="badge ${n>0?"b-won":n<0?"b-lost":"b-void"}">${w}W ${settled.length-w}L</span>`;
+    h+=`<tr><td>${esc(date)}</td><td><strong>${esc(home)}</strong> v <strong>${esc(away)}</strong></td>
+      <td>${sc==="—"?'<span style="color:var(--muted)">—</span>':`<span class="score-pill">${esc(sc)}</span>`}</td>
+      <td class="num">${list.length}</td><td class="num ${cls(n)}">${settled.length?fmt(n):"—"}</td><td>${oc}</td></tr>`;
+  });
+  mEl.innerHTML=h+"</table>";
+}
+
+// ─── EXPORT / IMPORT ──────────────────────────────────
+function exportData(){
+  const blob=new Blob([JSON.stringify({exported:new Date().toISOString(),currency,bets},null,2)],{type:"application/json"});
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);
+  a.download="wcbet-backup-"+new Date().toISOString().slice(0,10)+".json";
+  a.click();URL.revokeObjectURL(a.href);
+}
+function importData(input){
+  const f=input.files[0];if(!f) return;
+  const r=new FileReader();
+  r.onload=()=>{
+    try{
+      const d=JSON.parse(r.result);
+      const imp=Array.isArray(d)?d:d.bets;
+      if(!Array.isArray(imp)) throw new Error();
+      if(!confirm(`Import ${imp.length} bets? Replaces current data (${bets.length} bets).`)) return;
+      bets=imp;if(d.currency) currency=d.currency;
+      persist();persistCur();renderAll();
+    }catch(e){alert("Couldn't read that file.");}
+    input.value="";
+  };
+  r.readAsText(f);
+}
+
+// ─── iOS INSTALL PROMPT ───────────────────────────────
+function checkInstallPrompt(){
+  const isIos=/iphone|ipad|ipod/i.test(navigator.userAgent);
+  const isStandalone=window.navigator.standalone;
+  if(isIos&&!isStandalone){
+    const p=document.getElementById("installPrompt");
+    if(p) p.style.display="flex";
+  }
+}
+
+// ─── INIT ─────────────────────────────────────────────
+load();
+teamOpts(document.getElementById("bHome"));
+teamOpts(document.getElementById("bAway"));
+document.getElementById("bDate").value=new Date().toISOString().slice(0,10);
+document.getElementById("pDate").value=new Date().toISOString().slice(0,10);
+document.getElementById("currencySel").value=currency;
+document.querySelectorAll(".clbl").forEach(el=>el.textContent=currency);
+updSelHint();
+if(jbKey&&jbBin){
+  jbPull().then(ok=>{if(ok) renderAll();});
+} else {
+  setSyncInd("none");
+}
+renderAll();
+checkInstallPrompt();
+</script>
+</body>
+</html>
